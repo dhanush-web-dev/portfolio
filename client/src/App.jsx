@@ -900,12 +900,28 @@ function Contact() {
 }
 
 function Footer() {
+  const move = (e) => {
+    const f = e.currentTarget, w = f.querySelector(".ft-word").getBoundingClientRect();
+    f.style.setProperty("--fx", `${e.clientX - w.left}px`);
+    f.style.setProperty("--fy", `${e.clientY - w.top}px`);
+  };
   return (
-    <footer className="footer">
-      <span>© {new Date().getFullYear()} {me.name}</span>
-      <span>
-        <a href={me.github}>GitHub</a> <a href={me.linkedin}>LinkedIn</a> <a href={`mailto:${me.email}`}>Email</a>
-      </span>
+    <footer className="footer ft" onMouseMove={move}>
+      <svg className="ft-ecg" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+        <path className="base" d="M0 30 H420 l12 -22 l14 44 l12 -32 l8 10 H760 l12 -22 l14 44 l12 -32 l8 10 H1200" />
+        <path className="beat" pathLength="100" d="M0 30 H420 l12 -22 l14 44 l12 -32 l8 10 H760 l12 -22 l14 44 l12 -32 l8 10 H1200" />
+      </svg>
+      <p className="ft-word" aria-hidden="true">DHANUSH</p>
+      <div className="ft-row">
+        <p className="ft-status"><i />Open to Frontend and React.js roles</p>
+        <nav className="ft-links" aria-label="Footer links">
+          <a href={me.github} target="_blank" rel="noreferrer">GitHub</a>
+          <a href={me.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a href={`mailto:${me.email}`}>Email</a>
+        </nav>
+        <button type="button" className="ft-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>Back to top</button>
+      </div>
+      <small className="ft-copy">© {new Date().getFullYear()} {me.name}. Designed and built in Chennai.</small>
     </footer>
   );
 }
