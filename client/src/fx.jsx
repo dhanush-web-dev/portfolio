@@ -43,8 +43,18 @@ export default function FX() {
         el.style.setProperty("--k", Math.max(0, 1 - d / 190).toFixed(3));
       });
 
-      v += (scrollY - last - v) * 0.12;
+      const dy = scrollY - last;
+      v += (dy - v) * 0.12;
       last = scrollY;
+      const nav = document.querySelector(".nav");
+      if (nav) {
+        const set = (k, val) => nav.dataset[k] !== val && (nav.dataset[k] = val);
+        set("scrolled", scrollY > 40 ? "1" : "0");
+        if (!document.querySelector(".links.open")) {
+          if (dy > 6 && scrollY > 200) set("hide", "1");
+          else if (dy < -4 || scrollY < 200) set("hide", "0");
+        }
+      }
       const marq = document.querySelector(".marquee");
       const anim = marq?.querySelector(".track")?.getAnimations()[0];
       if (anim) anim.playbackRate = Math.max(-5, Math.min(7, 1 + v * 0.4));
@@ -62,6 +72,41 @@ export default function FX() {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("mouseleave", leave);
+    };
+  }, []);
+
+  useEffect(() => {
+    const links = document.querySelector(".links");
+    if (!links) return;
+    let active = null;
+    const place = (a) => {
+      if (!a) return links.style.setProperty("--on", 0);
+      links.style.setProperty("--ix", `${a.offsetLeft}px`);
+      links.style.setProperty("--iw", `${a.offsetWidth}px`);
+      links.style.setProperty("--on", 1);
+    };
+    const home = () => place(active);
+    const spy = { rootMargin: "-45% 0px -50% 0px" };
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.querySelectorAll("a[aria-current]").forEach((x) => x.removeAttribute("aria-current"));
+      active = e.target.id === "top" ? null : links.querySelector(`a[href="#${e.target.id}"]`);
+      active?.setAttribute("aria-current", "true");
+      home();
+    }), spy);
+    ["top", "about", "skills", "projects", "experience", "certificates", "contact"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    const over = (e) => { const a = e.target.closest("a"); if (a && links.contains(a)) place(a); };
+    links.addEventListener("pointerover", over);
+    links.addEventListener("pointerleave", home);
+    window.addEventListener("resize", home);
+    return () => {
+      io.disconnect();
+      links.removeEventListener("pointerover", over);
+      links.removeEventListener("pointerleave", home);
+      window.removeEventListener("resize", home);
     };
   }, []);
   return null;
