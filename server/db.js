@@ -1,6 +1,7 @@
 
 import "dotenv/config";
 import mysql from "mysql2/promise";
+import { readFileSync } from "node:fs";
 
 export const dbConfig = {
   host: process.env.DB_HOST || "localhost",
@@ -10,7 +11,10 @@ export const dbConfig = {
   database: process.env.DB_NAME || "portfolio",
 
   ssl: process.env.DB_HOST
-    ? { rejectUnauthorized: true }
+    ? {
+        ca: readFileSync("/etc/secrets/ca.pem", "utf8"),
+        rejectUnauthorized: true,
+      }
     : undefined,
 };
 
