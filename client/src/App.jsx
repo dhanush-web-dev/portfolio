@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import "./App.css";
+import FX, { swapTheme } from "./fx.jsx";
+import "./fx.css";
 import photo from "./assets/DHANUSH.png";
 import {
   FaReact, FaNodeJs, FaJs, FaHtml5, FaCss3Alt, FaBootstrap, FaGithub,
@@ -964,13 +966,14 @@ export default function App() {
     <>
       {!booted && <Boot done={() => setTimeout(() => setBooted(true), 650)} />}
       <Cursor />
+      <FX />
       <NeuralBG />
       <div className="aurora" aria-hidden="true" />
       <div className="progress" aria-hidden="true" />
-      <Navbar dark={dark} toggle={() => setDark(!dark)} onPalette={() => setPalette(true)} onResume={openResume} />
+      <Navbar dark={dark} toggle={(e) => swapTheme(e, () => setDark((d) => !d))} onPalette={() => setPalette(true)} onResume={openResume} />
       <SideDots />
       <StatusBar />
-      <Palette open={palette} close={() => setPalette(false)} dark={dark} toggle={() => setDark(!dark)} onResume={openResume} />
+      <Palette open={palette} close={() => setPalette(false)} dark={dark} toggle={(e) => swapTheme(e, () => setDark((d) => !d))} onResume={openResume} />
       <ResumeViewer open={resume} close={() => setResume(false)} />
       <main>
         <Hero onResume={openResume} />
