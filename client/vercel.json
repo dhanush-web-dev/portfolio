@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://portfolio-tpug.onrender.com/api/$1"
+    }
+  ]
+}
