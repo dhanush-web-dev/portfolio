@@ -35,7 +35,7 @@ const me = {
   email: "dhanushdhanush1467@gmail.com",
   phone: "+91 8838789813",
   location: "Chennai, Tamil Nadu, India",
-  github: "https://github.com/dhane2e/WEB-FILES",
+  github: "https://github.com/dhanush-web-dev",
   linkedin: "https://linkedin.com/in/dhanush-m-774b2b286",
   resume: resumeUrl,
 };
