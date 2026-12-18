@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 import mysql from "mysql2/promise";
 
@@ -7,6 +8,10 @@ export const dbConfig = {
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "test@123",
   database: process.env.DB_NAME || "portfolio",
+
+  ssl: process.env.DB_HOST
+    ? { rejectUnauthorized: true }
+    : undefined,
 };
 
 export const pool = mysql.createPool({
