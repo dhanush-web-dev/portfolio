@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap");
 /* =========================================
    FX LAYER: loaded after App.css so it overrides it
 ========================================= */
@@ -25,12 +26,41 @@
   mask-composite: exclude;
 }
 
-/* 3. Kinetic name: letters rise and swell as the cursor gets close */
+/* 3. Living name: Bricolage Grotesque is a variable font, so every letter
+   morphs its own weight and width. Idle = a slow wave of thin-to-bold rolling
+   across the name. Hover = letters near the cursor swell and widen.
+   Entry = letters drop in blurred and thin, then thicken. A light sheen
+   sweeps through every few seconds. */
+@property --w  { syntax: "<number>"; inherits: false; initial-value: 800; }
+@property --sh { syntax: "<number>"; inherits: false; initial-value: 90; }
+
+.big-name { font-optical-sizing: auto; }
 .big-name .letter {
-  translate: 0 calc(var(--k, 0) * -14px);
-  scale: calc(1 + var(--k, 0) * 0.16);
+  --k: 0;
+  font-variation-settings:
+    "wght" min(800, calc(var(--w) + var(--k) * 400)),
+    "wdth" calc(78 + (var(--w) - 300) * 0.045 + var(--k) * 14);
+  translate: 0 calc(var(--k) * -10px);
+  scale: calc(1 + var(--k) * 0.08);
+  background:
+    linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--accent-2) 25%, #fff) 50%, transparent 58%)
+      calc(var(--sh) * 1%) 0 / 300% 100% no-repeat,
+    linear-gradient(120deg, var(--text) 20%, var(--accent) 70%, var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: nameIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
+             breathe 5s ease-in-out infinite,
+             sheen 7s linear infinite;
+  animation-delay: calc(var(--i) * 0.07s),
+                   calc(1.1s + var(--i) * 0.16s),
+                   calc(1.6s + var(--i) * 0.1s);
   transition: translate 0.25s ease-out, scale 0.25s ease-out;
 }
+@keyframes nameIn {
+  from { opacity: 0; translate: 0 55%; rotate: 8deg; filter: blur(14px); --w: 200; }
+}
+@keyframes breathe { 0%, 100% { --w: 800; } 45% { --w: 430; } }
+@keyframes sheen   { 0% { --sh: 85; } 40%, 100% { --sh: 12; } }
 
 /* 4. Marquee skews with scroll speed (JS also changes its playback rate) */
 .marquee {
@@ -227,4 +257,8 @@
   .nav, .links::before { transition: none; }
   .nav::before { animation: none; }
   .nav[data-hide="1"] { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big-name .letter { animation: none; }
 }
