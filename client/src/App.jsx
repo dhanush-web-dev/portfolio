@@ -564,6 +564,67 @@ const vitals = [
   ["Status", "Open", "to work"],
 ];
 
+/* Slot-machine style text: every letter spins through other letters and lands on the right one */
+const reel = (ch, c) => {
+  const code = ch.charCodeAt(0);
+  const pick = (k) => {
+    if (code >= 48 && code <= 57) return String((code - 48 + 3 + k * 3) % 10);
+    if (code >= 65 && code <= 90) return String.fromCharCode(65 + ((code - 65 + 5 + k * 7) % 26));
+    if (code >= 97 && code <= 122) return String.fromCharCode(97 + ((code - 97 + 5 + k * 7) % 26));
+    return ch;
+  };
+  return Array.from({ length: 6 }, (_, k) => pick(k + c)).concat(ch);
+};
+
+function Roll({ text }) {
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setK((x) => x + 1), 9000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <span className="roll" key={k}>
+      <span className="sr">{text}</span>
+      <span aria-hidden="true">
+        {[...text].map((ch, c) =>
+          /[A-Za-z0-9]/.test(ch) ? (
+            <span key={c} className="rc" style={{ "--c": c }}>
+              <i>{ch}</i>
+              <b>{reel(ch, c).map((x, j) => <u key={j}>{x}</u>)}</b>
+            </span>
+          ) : (
+            <span key={c}>{ch === " " ? "\u00A0" : ch}</span>
+          )
+        )}
+      </span>
+    </span>
+  );
+}
+
+/* Roles scroll upward like a ticker, looping without a visible jump */
+function RollRoles({ roles }) {
+  const [i, setI] = useState(0);
+  const [snap, setSnap] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => { setSnap(false); setI((x) => x + 1); }, 2600);
+    return () => clearInterval(t);
+  }, []);
+  const items = [...roles, roles[0]];
+  return (
+    <span className="rr">
+      <span
+        className={"rr-in" + (snap ? " snap" : "")}
+        style={{ "--i": i }}
+        onTransitionEnd={() => { if (i >= roles.length) { setSnap(true); setI(0); } }}
+      >
+        {items.map((r, j) => <span key={j}>{r}</span>)}
+      </span>
+    </span>
+  );
+}
+
 function About() {
   const [tab, setTab] = useState(0);
   const role = roleCards[tab];
@@ -579,10 +640,10 @@ function About() {
             <span>Developer profile</span>
           </div>
           <div className="ab-who">
-            <img src={photo} alt="Portrait of Dhanush M" width="96" height="96" />
+            <span className="ab-ring"><img src={photo} alt="Portrait of Dhanush M" width="96" height="96" /></span>
             <div>
               <h3>{me.name}</h3>
-              <p>{me.roles[0]}</p>
+              <p><RollRoles roles={me.roles} /></p>
             </div>
           </div>
           <svg className="ab-ecg" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
@@ -593,7 +654,7 @@ function About() {
             {vitals.map(([k, v, u]) => (
               <div key={k}>
                 <dt>{k}</dt>
-                <dd>{v}{u && <small>{u}</small>}</dd>
+                <dd><Roll text={v} />{u && <small>{u}</small>}</dd>
               </div>
             ))}
           </dl>
