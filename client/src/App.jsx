@@ -3,8 +3,8 @@ import { createPortal } from "react-dom";
 import "./App.css";
 import FX, { swapTheme, ShaderBG } from "./fx.jsx";
 import "./fx.css";
-import Deck from "./deck.jsx";
-import "./deck.css";
+// import Deck from "./deck.jsx";
+// import "./deck.css";
 import photo from "./assets/DHANUSH.png";
 import {
   FaReact, FaNodeJs, FaJs, FaHtml5, FaCss3Alt, FaBootstrap, FaGithub,
