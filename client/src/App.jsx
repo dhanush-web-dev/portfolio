@@ -3,8 +3,10 @@ import { createPortal } from "react-dom";
 import "./App.css";
 import FX, { swapTheme, ShaderBG } from "./fx.jsx";
 import "./fx.css";
-// import Deck from "./deck.jsx";
+import Deck from "./deck.jsx";
 // import "./deck.css";
+import OrbitProfile from "./OrbitProfile.jsx";
+import "./orbitProfile.css";
 import photo from "./assets/DHANUSH.png";
 import {
   FaReact, FaNodeJs, FaJs, FaHtml5, FaCss3Alt, FaBootstrap, FaGithub,
@@ -466,6 +468,14 @@ function Navbar({ dark, toggle, onPalette, onResume }) {
 }
 
 const orbitIcons = ["React.js", "Node.js", "Socket.IO", "JavaScript (ES6+)", "MySQL", "HTML5"];
+const orbitBadges = [
+  { name: "HTML", node: "HTML", color: "#e96a3a" },
+  { name: "React", node: "React", color: "#61dafb" },
+  { name: "Node", node: "Node", color: "#6cc24a" },
+  { name: "Socket", node: "Socket", color: "#ffffff" },
+  { name: "JS", node: "JS", color: "#f7df1e" },
+  { name: "MySQL", node: "MySQL", color: "#7fb4d8" },
+];
 
 // function LiveVitals() {
 //   const [v, setV] = useState({ hr: 74, spo2: 98, bp: "118/76" });
@@ -535,21 +545,7 @@ function Hero({ onResume }) {
         </div>
       </div>
 
-      <figure className="portrait" {...tilt}>
-        <div className="ring" /><div className="ring2" /><span className="pulse" />
-        <div className="orbit" aria-hidden="true">
-          {orbitIcons.map((n, i) => (
-            <div key={n} className="orb-item" style={{ "--a": `${i * 60}deg` }}>
-              <span className="orb-ic" title={n}><SkillIcon name={n} /></span>
-            </div>
-          ))}
-        </div>
-        <img src={photo} alt="Portrait of Dhanush M" width="320" height="320" />
-        <div className="code-card" aria-hidden="true">
-          {/* <span className="c1">socket</span>.on(<span className="c2">"vitals"</span>, render) */}
-        </div>
-        {/* <LiveVitals /> */}
-      </figure>
+      <OrbitProfile photo={photo} items={orbitBadges} />
 
       <svg className="ecg" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
         <path pathLength="100" d="M0 40 H300 l20 -28 l22 56 l20 -44 l14 16 H640 l20 -28 l22 56 l20 -44 l14 16 H1200" />
@@ -647,7 +643,7 @@ function About() {
             <span>Developer profile</span>
           </div>
           <div className="ab-who">
-            <span className="ab-ring"><img src={photo} alt="Portrait of Dhanush M" width="100" height="100" /></span>
+            <span className="ab-ring"><img src={photo} alt="Portrait of Dhanush M" width="96" height="96" /></span>
             <div>
               <h3>{me.name}</h3>
               <p><RollRoles roles={me.roles} /></p>

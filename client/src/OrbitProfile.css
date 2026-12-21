@@ -1,0 +1,136 @@
+/* =========================================
+   ORBIT PROFILE: photo + orbiting tech badges
+========================================= */
+.op {
+  --b: 52px;
+  position: relative;
+  width: min(100%, 400px);
+  aspect-ratio: 1;
+  margin: auto;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.op:active { cursor: grabbing; }
+
+/* effects canvas: spokes, warp stars, shooting stars (drawn behind the orbit) */
+.op-fx { position: absolute; left: -35%; top: -35%; width: 170%; height: 170%; pointer-events: none; }
+
+.op-orbit {
+  position: absolute;
+  inset: 0;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.2s ease-out;
+}
+.op-orbit > * { position: absolute; border-radius: 50%; box-sizing: border-box; }
+
+/* rings, comets and ripples */
+.op-ring {
+  inset: 7%;
+  border: 1px dashed color-mix(in srgb, var(--accent) 35%, transparent);
+  animation: op-spin 60s linear infinite reverse, op-hue 10s linear infinite reverse;
+}
+.op-arc {
+  inset: 14%;
+  border: 2px solid transparent;
+  border-top-color: var(--accent);
+  border-bottom-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  animation: op-spin 8s linear infinite, op-hue 10s linear infinite;
+}
+.op-comet {
+  inset: 7%;
+  background: conic-gradient(transparent 70%, var(--accent));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+  animation: op-spin 5s linear infinite, op-hue 10s linear infinite;
+}
+.op-comet.two { inset: 0; opacity: 0.6; animation: op-spin 9s linear infinite reverse; }
+.op-wave { inset: 20%; border: 2px solid var(--accent); opacity: 0; animation: op-wave 3s linear infinite, op-hue 10s linear infinite; }
+.op-wave.two { animation-delay: 1.5s; }
+
+/* the photo */
+.op-photo {
+  inset: 20%;
+  width: 60%;
+  height: 60%;
+  object-fit: cover;
+  object-position: center top;
+  border: 4px solid var(--bg);
+  outline: 2px solid var(--accent);
+  z-index: 50;
+  pointer-events: none;
+  animation: op-pop 1s cubic-bezier(0.2, 1.4, 0.4, 1) both, op-glow 3s 1s ease-in-out infinite;
+}
+.op-scan { inset: 20%; z-index: 55; pointer-events: none; overflow: hidden; }
+.op-scan::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  height: 22%;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 35%, transparent), transparent);
+  animation: op-scan 4s ease-in-out infinite;
+}
+
+/* orbiting badges: JS moves every <li>, so the CSS only sizes and styles them */
+.op-items { inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.op-items li { position: absolute; left: 50%; top: 50%; }
+.op-items li span {
+  position: absolute;
+  left: calc(var(--b) / -2);
+  top: calc(var(--b) / -2);
+  width: var(--b);
+  height: var(--b);
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  font: 600 13px system-ui, sans-serif;
+  background: #141d31;
+  border: 1px solid #ffffff1f;
+  pointer-events: auto;
+  transition: scale 0.25s, box-shadow 0.25s;
+}
+.op-items li span:hover { scale: 1.3; box-shadow: 0 0 22px currentColor; }
+
+.op-hint {
+  position: absolute;
+  left: 0; right: 0; bottom: -30px;
+  text-align: center;
+  font: 500 12px "DM Mono", monospace;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.op-spark {
+  position: fixed;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  pointer-events: none;
+  z-index: 99;
+}
+
+@keyframes op-spin { to { transform: rotate(360deg); } }
+@keyframes op-hue { to { filter: hue-rotate(360deg); } }
+@keyframes op-wave { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.55); opacity: 0; } }
+@keyframes op-pop { from { scale: 0; rotate: -90deg; } }
+@keyframes op-glow {
+  0%, 100% { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 27%, transparent); }
+  50% { box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 67%, transparent); }
+}
+@keyframes op-scan { from { top: -25%; } to { top: 105%; } }
+
+@media (max-width: 480px) { .op { --b: 42px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .op-wave, .op-comet, .op-scan, .op-fx, .op-hint { display: none; }
+  .op-ring, .op-arc, .op-photo { animation: none; }
+  .op-orbit { transition: none; }
+}
+
+/* ---- placement: same layering and sizes the old portrait had ---- */
+.hero .op { z-index: 2; }
+@media (max-width: 860px) { .hero .op { width: min(75vw, 340px); } }
+@media (max-width: 480px) { .hero .op { width: 75vw; } }
