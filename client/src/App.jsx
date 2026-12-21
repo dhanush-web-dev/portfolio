@@ -6,7 +6,7 @@ import "./fx.css";
 import Deck from "./deck.jsx";
 // import "./deck.css";
 import OrbitProfile from "./OrbitProfile.jsx";
-import "./orbitProfile.css";
+import "./OrbitProfile.css";
 import photo from "./assets/DHANUSH.png";
 import {
   FaReact, FaNodeJs, FaJs, FaHtml5, FaCss3Alt, FaBootstrap, FaGithub,
