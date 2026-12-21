@@ -3,8 +3,6 @@ import { createPortal } from "react-dom";
 import "./App.css";
 import FX, { swapTheme, ShaderBG } from "./fx.jsx";
 import "./fx.css";
-import Deck from "./deck.jsx";
-// import "./deck.css";
 import OrbitProfile from "./OrbitProfile.jsx";
 import "./OrbitProfile.css";
 import photo from "./assets/DHANUSH.png";
@@ -39,7 +37,7 @@ const me = {
   email: "dhanushdhanush1467@gmail.com",
   phone: "+91 8838789813",
   location: "Chennai, Tamil Nadu, India",
-  github: "https://github.com/dhane2e/WEB-FILES",
+  github: "https://github.com/dhanush-web-dev",
   linkedin: "https://linkedin.com/in/dhanush-m-774b2b286",
   resume: resumeUrl,
 };
@@ -1049,7 +1047,6 @@ export default function App() {
         <Hero onResume={openResume} />
         <Marquee />
         <Stats />
-        {/* <Deck /> */}
         <About />
         <Skills />
         <Projects />
