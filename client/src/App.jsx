@@ -647,7 +647,7 @@ function About() {
             <span>Developer profile</span>
           </div>
           <div className="ab-who">
-            <span className="ab-ring"><img src={photo} alt="Portrait of Dhanush M" width="96" height="96" /></span>
+            <span className="ab-ring"><img src={photo} alt="Portrait of Dhanush M" width="100" height="100" /></span>
             <div>
               <h3>{me.name}</h3>
               <p><RollRoles roles={me.roles} /></p>
