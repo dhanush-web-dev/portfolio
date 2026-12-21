@@ -514,3 +514,20 @@ body, button, input, textarea {
 @media (prefers-reduced-motion: reduce) {
   .name-inv { display: none; }
 }
+
+/* =========================================
+   15. NAME SIZE FIX: one line, fitted to its column, circle stays on the text
+========================================= */
+.big-name {
+  font-size: var(--fs, clamp(34px, 5vw, 72px));
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.name-inv {
+  inset: -0.3em -0.2em;
+  padding: 0.3em 0.2em;
+  flex-wrap: nowrap;
+  clip-path: circle(var(--r, 0px) at calc(var(--cx, 50%) + 0.2em) calc(var(--cy, 50%) + 0.3em));
+}

@@ -52,11 +52,11 @@ export default function FX() {
         const near = px > b.left - 160 && px < b.right + 160 && py > b.top - 160 && py < b.bottom + 160;
         const t = performance.now() / 1000;
         let tx, ty, tr;
-        if (near) { tx = px - b.left; ty = py - b.top; tr = b.height * 0.62; }
+        if (near) { tx = Math.max(0, Math.min(b.width, px - b.left)); ty = Math.max(0, Math.min(b.height, py - b.top)); tr = b.height * 0.46; }
         else {
           tx = b.width * (0.5 + 0.46 * Math.sin(t * 0.55));
           ty = b.height * (0.5 + 0.12 * Math.sin(t * 0.9));
-          tr = b.height * (0.5 + 0.2 * Math.sin(t * 1.3));
+          tr = b.height * (0.36 + 0.1 * Math.sin(t * 1.3));
         }
         if (t < 2.4) tr = 0;
         disc.x += (tx - disc.x) * 0.1; disc.y += (ty - disc.y) * 0.1; disc.r += (tr - disc.r) * 0.1;
@@ -95,6 +95,27 @@ export default function FX() {
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("mouseleave", leave);
     };
+  }, []);
+
+  /* Fit the name to its column: measured at the heaviest weight, so it never wraps */
+  useEffect(() => {
+    const h = document.querySelector(".big-name");
+    if (!h) return;
+    const box = h.parentElement;
+    const fit = () => {
+      const cs = getComputedStyle(box);
+      const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = "800 100px Syne";
+      const em = ctx.measureText(h.getAttribute("aria-label") || "Dhanush M").width / 100;
+      const size = Math.max(32, Math.min(88, (avail * 0.96) / em));
+      h.style.setProperty("--fs", `${size.toFixed(1)}px`);
+    };
+    fit();
+    document.fonts?.load("800 100px Syne").then(fit).catch(() => {});
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
   }, []);
 
   useEffect(() => {
