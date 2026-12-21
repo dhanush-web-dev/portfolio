@@ -274,3 +274,82 @@
   height: 100%;
   pointer-events: none;
 }
+
+/* =========================================
+   10. CONTENT ANIMATIONS (each one matches its content)
+========================================= */
+
+/* Name: a gradient line draws itself under the letters once they land */
+.big-name { position: relative; }
+.big-name::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -10px;
+  width: min(100%, 560px);
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2) 60%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: nameLine 1.2s 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes nameLine { to { transform: scaleX(1); } }
+
+/* Intro: words come into focus one after another */
+.intro .w {
+  display: inline-block;
+  animation: wordIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(1.1s + var(--i) * 0.035s);
+}
+@keyframes wordIn { from { opacity: 0; filter: blur(8px); translate: 0 0.6em; } }
+
+/* Hero chips: slide in, and the heart icon beats like a real pulse */
+.hero-facts li { animation: chipIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-facts li:nth-child(1) { animation-delay: 1.7s; }
+.hero-facts li:nth-child(2) { animation-delay: 1.82s; }
+.hero-facts li:nth-child(3) { animation-delay: 1.94s; }
+@keyframes chipIn { from { opacity: 0; translate: -24px 0; clip-path: inset(0 100% 0 0 round 999px); } }
+.hero-facts li:nth-child(1) svg { animation: heartbeat 1.6s ease-in-out infinite; transform-origin: center; }
+@keyframes heartbeat {
+  0%, 56%, 100% { scale: 1; }
+  14% { scale: 1.3; }
+  28% { scale: 1; }
+  42% { scale: 1.2; }
+}
+
+/* Role panel: switching tabs prints the lines in like a live log */
+.ab-points li {
+  animation: logIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(0.15s + var(--n, 0) * 0.07s);
+}
+@keyframes logIn { from { opacity: 0; translate: -14px 0; clip-path: inset(0 100% 0 0); } }
+.ab-stack li {
+  animation: chipPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(var(--n, 0) * 0.06s);
+}
+@keyframes chipPop { from { opacity: 0; scale: 0.6; } }
+.ab-panel { animation: panelIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes panelIn { from { opacity: 0; filter: blur(6px); translate: 0 14px; } }
+
+/* About: tied to scrolling, so the text sharpens as you reach it */
+@supports (animation-timeline: view()) {
+  .ab-copy .lead {
+    animation: leadFocus linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 40%;
+  }
+  @keyframes leadFocus { from { opacity: 0.2; filter: blur(4px); } }
+
+  .ab-feats li {
+    animation: featWipe linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+  }
+  @keyframes featWipe { from { clip-path: inset(0 100% 0 0); translate: -24px 0; opacity: 0.3; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big-name::after { transform: none; animation: none; }
+  .intro .w, .hero-facts li, .hero-facts li svg, .ab-points li, .ab-stack li, .ab-panel,
+  .ab-copy .lead, .ab-feats li { animation: none; }
+}

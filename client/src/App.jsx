@@ -507,7 +507,7 @@ function Hero({ onResume }) {
             <span key={i} className="letter" aria-hidden="true" style={{ "--i": i }}>{ch === " " ? "\u00A0" : ch}</span>
           ))}
         </h1>
-        <p className="intro">{me.intro}</p>
+        <p className="intro" aria-label={me.intro}>{me.intro.split(" ").map((w, i) => [<span key={i} className="w" aria-hidden="true" style={{ "--i": i }}>{w}</span>, " "])}</p>
         <ul className="hero-facts">
           <li><FaHeartbeat aria-hidden="true" />2+ years, healthcare software</li>
           <li><FaReact aria-hidden="true" />React.js and Socket.IO</li>
@@ -627,10 +627,10 @@ function About() {
         <article className="ab-panel" key={tab} role="tabpanel">
           <header>
             <h4>{role.title}</h4>
-            <ul className="ab-stack">{role.stack.split(" · ").map((t) => <li key={t}>{t}</li>)}</ul>
+            <ul className="ab-stack">{role.stack.split(" · ").map((t, i) => <li key={t} style={{ "--n": i }}>{t}</li>)}</ul>
           </header>
           <ul className="ab-points">
-            {role.points.map((pt) => <li key={pt}>{pt}</li>)}
+            {role.points.map((pt, i) => <li key={pt} style={{ "--n": i }}>{pt}</li>)}
           </ul>
         </article>
 
