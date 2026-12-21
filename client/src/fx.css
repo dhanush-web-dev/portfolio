@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap");
 /* =========================================
    FX LAYER: loaded after App.css so it overrides it
 ========================================= */
@@ -483,4 +484,33 @@ body, button, input, textarea {
 
 @media (prefers-reduced-motion: reduce) {
   .big-name .letter { animation: none; }
+}
+
+/* =========================================
+   14. NAME: stylish font + inverting circle (inspired by your video)
+========================================= */
+.big-name {
+  font-family: "Syne", "Bricolage Grotesque", sans-serif;
+  font-size: clamp(50px, 6.8vw, 96px);
+  letter-spacing: -0.02em;
+}
+
+/* a second copy of the name, colors swapped, only visible inside the moving circle */
+.name-inv {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  pointer-events: none;
+  background: var(--text);
+  clip-path: circle(var(--r, 0px) at var(--cx, 50%) var(--cy, 50%));
+}
+.name-inv .letter {
+  background: none;
+  color: var(--bg);
+  -webkit-text-fill-color: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name-inv { display: none; }
 }

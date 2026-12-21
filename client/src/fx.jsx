@@ -28,6 +28,7 @@ export default function FX() {
   useEffect(() => {
     if (still()) return;
     let px = -9999, py = -9999, last = scrollY, v = 0, raf = 0;
+    const disc = { x: null, y: 0, r: 0 };
     const lit = ".card,.skill,.cert,.info-card,.ab-panel";
 
     const frame = () => {
@@ -42,6 +43,27 @@ export default function FX() {
         const d = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2));
         el.style.setProperty("--k", Math.max(0, 1 - d / 190).toFixed(3));
       });
+
+      /* the inverting circle: follows the cursor near the name, otherwise roams along it */
+      const nm = document.querySelector(".big-name");
+      if (nm) {
+        const b = nm.getBoundingClientRect();
+        if (disc.x === null) { disc.x = b.width / 2; disc.y = b.height / 2; }
+        const near = px > b.left - 160 && px < b.right + 160 && py > b.top - 160 && py < b.bottom + 160;
+        const t = performance.now() / 1000;
+        let tx, ty, tr;
+        if (near) { tx = px - b.left; ty = py - b.top; tr = b.height * 0.62; }
+        else {
+          tx = b.width * (0.5 + 0.46 * Math.sin(t * 0.55));
+          ty = b.height * (0.5 + 0.12 * Math.sin(t * 0.9));
+          tr = b.height * (0.5 + 0.2 * Math.sin(t * 1.3));
+        }
+        if (t < 2.4) tr = 0;
+        disc.x += (tx - disc.x) * 0.1; disc.y += (ty - disc.y) * 0.1; disc.r += (tr - disc.r) * 0.1;
+        nm.style.setProperty("--cx", `${disc.x.toFixed(1)}px`);
+        nm.style.setProperty("--cy", `${disc.y.toFixed(1)}px`);
+        nm.style.setProperty("--r", `${Math.max(0, disc.r).toFixed(1)}px`);
+      }
 
       const dy = scrollY - last;
       v += (dy - v) * 0.12;

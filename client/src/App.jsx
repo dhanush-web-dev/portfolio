@@ -506,6 +506,11 @@ function Hero({ onResume }) {
           {[...me.name].map((ch, i) => (
             <span key={i} className="letter" aria-hidden="true" style={{ "--i": i }}>{ch === " " ? "\u00A0" : ch}</span>
           ))}
+          <span className="name-inv" aria-hidden="true">
+            {[...me.name].map((ch, i) => (
+              <span key={i} className="letter" style={{ "--i": i }}>{ch === " " ? "\u00A0" : ch}</span>
+            ))}
+          </span>
         </h1>
         <p className="intro" aria-label={me.intro}>{me.intro.split(" ").map((w, i) => [<span key={i} className="w" aria-hidden="true" style={{ "--i": i }}>{w}</span>, " "])}</p>
         <ul className="hero-facts">
