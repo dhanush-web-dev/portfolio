@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
 /* =========================================
    FX LAYER: loaded after App.css so it overrides it
 ========================================= */
@@ -353,3 +354,23 @@
   .intro .w, .hero-facts li, .hero-facts li svg, .ab-points li, .ab-stack li, .ab-panel,
   .ab-copy .lead, .ab-feats li { animation: none; }
 }
+
+/* =========================================
+   11. READABILITY: sturdier font, heavier weight, stronger contrast
+========================================= */
+:root { --muted: #b6c2d6; }
+:root[data-theme="light"] { --muted: #44536e; }
+
+body, button, input, textarea {
+  font-family: "Manrope", "Instrument Sans", sans-serif;
+  font-weight: 500;
+}
+
+.intro {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.8;
+  color: color-mix(in srgb, var(--text) 86%, var(--muted));
+  text-shadow: 0 1px 14px color-mix(in srgb, var(--bg) 85%, transparent);
+}
+.intro strong, .intro b { font-weight: 700; }

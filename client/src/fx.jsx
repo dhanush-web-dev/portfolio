@@ -198,7 +198,7 @@ export function ShaderBG() {
       gl.uniform3fv(u.A, rgb(cs.getPropertyValue("--accent"), [0.37, 0.88, 1]));
       gl.uniform3fv(u.B, rgb(cs.getPropertyValue("--accent-2"), [0.65, 0.54, 0.98]));
       gl.uniform3fv(u.Bg, rgb(cs.getPropertyValue("--bg"), light ? [0.95, 0.96, 0.99] : [0.03, 0.05, 0.09]));
-      gl.uniform1f(u.I, light ? 0.32 : 0.5);
+      gl.uniform1f(u.I, light ? 0.26 : 0.4);
     };
     const size = () => {
       const sc = innerWidth < 760 ? 0.4 : 0.55;
