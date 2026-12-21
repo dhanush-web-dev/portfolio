@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import "./App.css";
-import FX, { swapTheme } from "./fx.jsx";
+import FX, { swapTheme, ShaderBG } from "./fx.jsx";
 import "./fx.css";
 import photo from "./assets/DHANUSH.png";
 import {
@@ -35,7 +35,7 @@ const me = {
   email: "dhanushdhanush1467@gmail.com",
   phone: "+91 8838789813",
   location: "Chennai, Tamil Nadu, India",
-  github: "https://github.com/dhanush-web-dev",
+  github: "https://github.com/dhane2e/WEB-FILES",
   linkedin: "https://linkedin.com/in/dhanush-m-774b2b286",
   resume: resumeUrl,
 };
@@ -55,56 +55,45 @@ function Rich({ text }) {
 const roleCards = [
   {
     tag: "01 · ICU",
-    title: "ICU Remote Patient Monitoring System",
-    stack: "Node.js · Express.js · Socket.IO · HL7 · MySQL · TCP/IP",
+    title: "ICU Remote Monitoring Dashboard",
+    stack: "Node.js · Express.js · Socket.IO · REST APIs · HL7 · TCP/IP · Bluetooth · MySQL · Raspberry Pi",
     points: [
-      "Developed RESTful APIs using Node.js and Express.js for real-time patient monitoring and hospital system integration.",
-      "Implemented real-time data communication using Socket.IO to display live patient vitals on centralized hospital dashboards.",
-      "Integrated ICU patient monitoring devices to capture ECG, SpO2, NIBP, heart rate, respiration rate and body temperature.",
-      "Implemented abnormal vital parameter monitoring and alert notification workflows for critical patient conditions.",
-      "Integrated ICU monitoring devices with Hospital Information Systems (HIS) using HL7 messaging standards.",
-      "Worked with TCP/IP socket communication to receive and process medical device data.",
-      "Configured Raspberry Pi devices for collecting, processing and transmitting patient monitoring data.",
-      "Implemented data validation, parsing, error handling and communication recovery mechanisms.",
-      "Managed device connectivity, auto-reconnection and real-time data synchronization.",
-      "Worked on MySQL database operations for storing patient information, monitoring records and device-related data.",
-      "Performed debugging, troubleshooting, deployment and production support for hospital monitoring systems.",
+      "Integrated several types of ICU monitors over HL7 and TCP/IP sockets and sent their data to the HIS in real time.",
+      "Added CNS (central monitoring) integration, so one screen shows many ICU beds.",
+      "Streamed live ECG, SpO2, NIBP, respiration, pulse rate and temperature to hospital dashboards with Node.js, Socket.IO and REST APIs.",
+      "Built configurable alert messages that fire when a vital goes abnormal.",
+      "Built user management, where one user ID can view multiple wards.",
+      "Added IP configuration settings, so each device and ward is set up without code changes.",
+      "Controlled which ward and patient data goes to the live database and to reports.",
+      "Customized the frontend so doctors and nurses see clear, easy-to-read data.",
+      "Built Bluetooth glucometer integration that receives readings and exports them to Excel automatically.",
+      "Handled error handling, auto-reconnection, deployment and production support in hospitals.",
+      "Managed the Raspberry Pi devices that collect and transmit healthcare data.",
     ],
   },
   {
     tag: "02 · LAB",
-    title: "Laboratory Analyzer Integration System",
-    stack: "Node.js · Express.js · ASTM · HL7 · RS232 · MySQL",
+    title: "Laboratory Machine Interface",
+    stack: "Node.js · REST APIs · HL7 · ASTM · RS232 Serial · LAN / TCP · Batch Scripts · MySQL",
     points: [
-      "Developed laboratory machine integration modules using Node.js for automated communication between laboratory analyzers and HIS/LIS applications.",
-      "Implemented custom ASTM protocol parsers to extract patient details, sample IDs, test codes and laboratory results.",
-      "Worked with ASTM communication control characters such as STX, ETX, ACK, ENQ, EOT, CR and LF.",
-      "Integrated laboratory analyzers through RS232 serial port communication using Node.js SerialPort.",
-      "Implemented HL7 message processing for transferring laboratory observations and patient information.",
-      "Developed REST APIs for transferring laboratory reports to hospital information systems.",
-      "Implemented dynamic parameter mapping to match analyzer test codes with hospital laboratory test configurations.",
-      "Handled QC (Quality Control) samples and result validation workflows.",
-      "Implemented message parsing, data transformation, error handling and logging mechanisms.",
-      "Worked on communication failures, retry mechanisms and serial port reconnection handling.",
-      "Provided real-time debugging, analyzer connectivity troubleshooting and production support.",
+      "Interfaced laboratory analyzers of any type with HIS/LIS using ASTM and HL7.",
+      "Connected machines by RS232-to-USB serial cable or by LAN (IP and port), depending on the analyzer.",
+      "Wrote custom Node.js parser classes with conditional parameter mapping and QC sample handling.",
+      "Automated lab report transfer to hospital workflows through REST APIs.",
+      "Designed simple, technician-friendly workflows for daily lab operation.",
+      "Created batch files that restart the script server automatically after a system or power shutdown.",
+      "Built queue-based pushing: pending values are stored and sent after restart, so no lab data is lost.",
+      "Added logging, retry handling, validation and exception handling.",
+      "Gave live debugging, issue fixing and production support for lab integrations.",
     ],
   },
   {
-    tag: "03 · ECOMMERCE",
-    title: "Multi-Vendor E-Commerce Web Application",
-    stack: "React.js · JavaScript · Node.js · Express.js · MySQL",
+    tag: "03 · DASHBOARD",
+    title: "Lab Data Dashboard (In Progress)",
+    stack: "Node.js · REST APIs · MySQL",
     points: [
-      "Developing a responsive e-commerce platform using React.js, Node.js, Express.js and MySQL.",
-      "Building reusable React components to maintain a scalable and maintainable frontend architecture.",
-      "Developing product listing, product details, product search and category-based filtering functionality.",
-      "Implementing shopping cart management, quantity updates and product selection workflows.",
-      "Developing separate buyer, seller and administrator interfaces with role-based navigation.",
-      "Building seller dashboard features for product management, inventory updates and order tracking.",
-      "Developing administrator dashboard functionality for managing users, sellers, products, categories and banners.",
-      "Creating RESTful APIs using Express.js for frontend and backend communication.",
-      "Designing MySQL database tables and relationships for users, products, orders, cart and seller information.",
-      "Implementing form validation, API integration, error handling and responsive layouts.",
-      "Working on authentication, authorization and secure user session management.",
+      "Building a dashboard that collects and displays the data gathered from the interfaced lab machines.",
+      "Builds on the lab interface above, so the screens use real analyzer data from hospital workflows.",
     ],
   },
 ];
@@ -983,6 +972,7 @@ export default function App() {
       {!booted && <Boot done={() => setTimeout(() => setBooted(true), 650)} />}
       <Cursor />
       <FX />
+      <ShaderBG />
       <NeuralBG />
       <div className="aurora" aria-hidden="true" />
       <div className="progress" aria-hidden="true" />

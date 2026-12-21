@@ -111,3 +111,127 @@ export default function FX() {
   }, []);
   return null;
 }
+
+/* ------------------------------------------------------------------
+   ShaderBG: full-screen WebGL background (domain-warped noise, "liquid
+   aurora"). Reads --accent / --accent-2 / --bg so it follows the theme,
+   ripples around the cursor, drifts with scroll, and renders at reduced
+   resolution to stay cheap. No WebGL? The canvas simply stays empty and
+   the neural background still shows.
+------------------------------------------------------------------- */
+const VERT = "attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}";
+const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uR, uM;
+uniform float uT, uS, uI;
+uniform vec3 uA, uB, uBg;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){
+  vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+  return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uR;
+  vec2 p=(gl_FragCoord.xy-0.5*uR)/uR.y;
+  vec2 m=(uM*uR-0.5*uR)/uR.y;
+  vec2 d=p-m; float md=length(d);
+  p+=d/(md+0.001)*0.07*exp(-md*3.0);
+  p.y+=uS; p*=1.5;
+  float t=uT*0.07;
+  vec2 q=vec2(fbm(p+t),fbm(p+vec2(5.2,1.3)-t));
+  vec2 r=vec2(fbm(p+3.0*q+vec2(1.7,9.2)+t*1.3),fbm(p+3.0*q+vec2(8.3,2.8)-t*1.1));
+  float f=fbm(p+3.0*r);
+  vec3 col=uBg;
+  col=mix(col,uA,smoothstep(0.30,0.85,f)*uI);
+  col=mix(col,uB,smoothstep(0.35,1.0,length(q))*0.55*uI*f);
+  col=mix(col,uA,pow(1.0-abs(2.0*f-1.0),7.0)*0.3*uI);
+  col=mix(col,uA,exp(-md*md*14.0)*0.18*uI);
+  col=mix(uBg,col,smoothstep(1.15,0.2,length(uv-0.5)*1.4));
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const rgb = (hex, fallback) => {
+  let s = (hex || "").trim().replace("#", "");
+  if (s.length === 3) s = s.split("").map((x) => x + x).join("");
+  if (!/^[0-9a-f]{6}$/i.test(s)) return fallback;
+  return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16) / 255);
+};
+
+export function ShaderBG() {
+  useEffect(() => {
+    const c = document.getElementById("shader");
+    const gl = c.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
+    if (!gl) return;
+    const mk = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    };
+    const vs = mk(gl.VERTEX_SHADER, VERT), fs = mk(gl.FRAGMENT_SHADER, FRAG);
+    if (!vs || !fs) return;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "a");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const U = (n) => gl.getUniformLocation(prog, n);
+    const u = { R: U("uR"), M: U("uM"), T: U("uT"), S: U("uS"), I: U("uI"), A: U("uA"), B: U("uB"), Bg: U("uBg") };
+
+    const root = document.documentElement;
+    const colors = () => {
+      const cs = getComputedStyle(root), light = root.dataset.theme === "light";
+      gl.uniform3fv(u.A, rgb(cs.getPropertyValue("--accent"), [0.37, 0.88, 1]));
+      gl.uniform3fv(u.B, rgb(cs.getPropertyValue("--accent-2"), [0.65, 0.54, 0.98]));
+      gl.uniform3fv(u.Bg, rgb(cs.getPropertyValue("--bg"), light ? [0.95, 0.96, 0.99] : [0.03, 0.05, 0.09]));
+      gl.uniform1f(u.I, light ? 0.32 : 0.5);
+    };
+    const size = () => {
+      const sc = innerWidth < 760 ? 0.4 : 0.55;
+      c.width = Math.max(2, Math.floor(innerWidth * sc));
+      c.height = Math.max(2, Math.floor(innerHeight * sc));
+      gl.viewport(0, 0, c.width, c.height);
+      gl.uniform2f(u.R, c.width, c.height);
+    };
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let tx = 0.5, ty = 0.5, mx = 0.5, my = 0.5, raf = 0;
+    const draw = (now) => {
+      mx += (tx - mx) * 0.06; my += (ty - my) * 0.06;
+      gl.uniform2f(u.M, mx, my);
+      gl.uniform1f(u.T, still ? 20 : now / 1000);
+      gl.uniform1f(u.S, scrollY / innerHeight * 0.15);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!still) raf = requestAnimationFrame(draw);
+    };
+    const move = (e) => { tx = e.clientX / innerWidth; ty = 1 - e.clientY / innerHeight; };
+    const resize = () => { size(); if (still) draw(0); };
+
+    colors(); size(); draw(0);
+    if (!still) raf = requestAnimationFrame(draw);
+    const mo = new MutationObserver(() => { colors(); if (still) draw(0); });
+    mo.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(raf); mo.disconnect();
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+  return <canvas id="shader" aria-hidden="true" />;
+}
