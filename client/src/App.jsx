@@ -1053,7 +1053,7 @@ export default function App() {
         <Hero onResume={openResume} />
         <Marquee />
         <Stats />
-        <Deck />
+        {/* <Deck /> */}
         <About />
         <Skills />
         <Projects />
