@@ -99,19 +99,18 @@ const roleCards = [
     ],
   },
   {
-    // Check every line and the stack against your real project before using.
     tag: "04 · E-COMMERCE",
     title: "E-commerce Clothing Website (In Progress)",
-    stack: "React · Node.js · Express.js · REST APIs · MySQL",
+    stack: "React · React Router · Axios · Node.js · Express.js · MySQL · JWT · bcrypt · Multer · Chart.js · Recharts",
     points: [
-      "Developing an online clothing store with product listing, category and product detail pages.",
-      "Building REST APIs for products, users, cart and orders.",
-      "Implementing user registration and login with secure authentication.",
-      "Developing cart and checkout features with size, color and quantity selection.",
-      "Designing the database for products, stock, customers and orders.",
-      "Creating an admin panel to manage products, inventory and order status.",
-      "Building a responsive design for mobile and desktop.",
-      "Integrating an online payment gateway.",
+      "Developing a full-stack online clothing store with a customer website, admin panel and seller panel.",
+      "Built product listing, product details, related products, reviews, wishlist and cart features in React.",
+      "Developed REST APIs with Node.js, Express.js and MySQL for users, products, cart, orders, brands and banners.",
+      "Implemented secure authentication with JWT and bcrypt, login attempt limits and admin-only route protection.",
+      "Built a Cash on Delivery checkout with coupons, shipping fee calculation and database transactions.",
+      "Added order tracking and cancellation, with stock and coupon usage restored on cancel.",
+      "Developed admin and seller screens to manage products, orders, brands and view sales analytics.",
+      "Added image uploads with file type validation using Multer, and secured HTTP headers with Helmet.",
     ],
   },
 ];
