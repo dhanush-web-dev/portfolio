@@ -58,7 +58,7 @@ const roleCards = [
   {
     tag: "01 · ICU",
     title: "ICU Remote Monitoring Dashboard",
-    stack: "Node.js · Express.js · Socket.IO · REST APIs · HL7 · TCP/IP · Bluetooth · MySQL · Raspberry Pi",
+    stack: "Javascript . Node.js · Express.js · Socket.IO · REST APIs · HL7 · TCP/IP · Bluetooth · MySQL · Raspberry Pi",
     points: [
       "Integrated multiple ICU monitor types with the Hospital Information System (HIS) over HL7 and TCP/IP for real-time data transfer.",
       "Integrated Central Monitoring Systems (CNS) to display multiple ICU beds on a single screen.",
@@ -101,7 +101,7 @@ const roleCards = [
   {
     tag: "04 · E-COMMERCE",
     title: "E-commerce Clothing Website (In Progress)",
-    stack: "React · React Router · Axios · Node.js · Express.js · MySQL · JWT · bcrypt · Multer · Chart.js · Recharts",
+    stack: "React · React Router · Axios · Node.js · Express.js · MySQL ",
     points: [
       "Developing a full-stack online clothing store with a customer website, admin panel and seller panel.",
       "Built product listing, product details, related products, reviews, wishlist and cart features in React.",
